@@ -1,0 +1,89 @@
+name: Build signed Series Ticker APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Configure persistent signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Configure ANDROID_KEYSTORE_BASE64 and the Android signing secrets in repository settings."
+            exit 1
+          fi
+          keystore_path="$RUNNER_TEMP/series-ticker-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          if [ ! -s "$keystore_path" ]; then
+            echo "::error::The Android signing key could not be decoded."
+            exit 1
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew --no-daemon :app:copyNamedReleaseApk
+
+      - name: Locate named APK
+        id: apk
+        run: |
+          version="$(grep -m1 'versionName' app/build.gradle | cut -d "'" -f 2)"
+          apk_name="Series-Ticker-Android-v$version.apk"
+          if [ ! -s "app/build/outputs/apk/series-ticker/$apk_name" ]; then
+            echo "::error::The named APK was not produced."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$apk_name" >> "$GITHUB_OUTPUT"
+
+      - name: Verify APK signature
+        env:
+          APK_NAME: ${{ steps.apk.outputs.apk_name }}
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "app/build/outputs/apk/series-ticker/$APK_NAME"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Series-Ticker-Android-v${{ steps.apk.outputs.version }}
+          path: app/build/outputs/apk/series-ticker/${{ steps.apk.outputs.apk_name }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.apk.outputs.version }}"
+          tag="v$version"
+          apk_name="${{ steps.apk.outputs.apk_name }}"
+          cp "app/build/outputs/apk/series-ticker/$apk_name" "$apk_name"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk_name" --clobber
+          else
+            gh release create "$tag" "$apk_name" --title "Series Ticker Android $version" --generate-notes --target "$GITHUB_SHA"
+          fi
