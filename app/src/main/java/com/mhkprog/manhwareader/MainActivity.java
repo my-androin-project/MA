@@ -303,8 +303,6 @@ public final class MainActivity extends Activity {
     private String animeRecommendationMoodGenre = "";
     private long recommendationSessionCurrentId = -1;
     private long animeRecommendationSessionCurrentId = -1;
-    private String manhwaInfoScrollItemId;
-    private int manhwaInfoScrollY;
     private String chapterScrollItemId;
     private int chapterScrollY;
     private boolean drawerOpen;
@@ -339,7 +337,6 @@ public final class MainActivity extends Activity {
     private ManhwaAdapter manhwaAdapter;
     private ChapterAdapter chapterAdapter;
     private ScrollView chapterSeasonScroll;
-    private ScrollView manhwaInfoScroll;
     private LinearLayout detailRatingCard;
     private LinearLayout detailReactionRow;
     private ScrollView settingsScroll;
@@ -4165,11 +4162,6 @@ public final class MainActivity extends Activity {
     private void showManhwaInfo(JSONObject manhwa) {
         if (manhwa == null) { showDashboard(); return; }
         manhwaInfoReturnCollectionId = activeCollectionId;
-        String scrollItemKey = (animeMode ? "anime:" : "manhwa:") + manhwa.optString("id");
-        int restoreScrollY = scrollItemKey.equals(manhwaInfoScrollItemId)
-                ? (manhwaInfoScroll == null ? manhwaInfoScrollY : manhwaInfoScroll.getScrollY()) : 0;
-        manhwaInfoScrollItemId = scrollItemKey;
-        manhwaInfoScrollY = restoreScrollY;
         activeManhwaId = manhwa.optString("id");
         setPage(animeMode ? "animeInfo" : "manhwaInfo");
         appColumn.removeAllViews();
@@ -4185,12 +4177,9 @@ public final class MainActivity extends Activity {
             setCopyNameAction(displayManhwaTitle(manhwa));
         }
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setHorizontalScrollBarEnabled(false);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(18), dp(14), dp(18), dp(22));
+        body.setPadding(dp(18), dp(8), dp(18), dp(8));
 
         FrameLayout coverFrame = new FrameLayout(this);
         coverFrame.setBackground(roundDrawable(SURFACE_ALT, Color.TRANSPARENT, 12));
@@ -4205,9 +4194,9 @@ public final class MainActivity extends Activity {
         bindCover(cover, coverPlaceholder, manhwa.optString("cover", ""));
         coverFrame.setClickable(true);
         coverFrame.setOnClickListener(v -> showManhwaCoverDialog(manhwa));
-        LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(dp(166), dp(230));
+        LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(dp(166), 0, 1f);
         coverParams.gravity = Gravity.CENTER_HORIZONTAL;
-        coverParams.bottomMargin = dp(18);
+        coverParams.bottomMargin = dp(8);
         body.addView(coverFrame, coverParams);
 
         LinearLayout genresRow = addManhwaInfoLine(body, "ژانرها", genreSummary(manhwa.optJSONArray("genres")));
@@ -4217,31 +4206,32 @@ public final class MainActivity extends Activity {
         addModernProgressTube(body, manhwa);
 
         TextView descriptionLabel = text("توضیحات", 14, MUTED);
-        descriptionLabel.setGravity(Gravity.RIGHT);
-        body.addView(descriptionLabel);
+        descriptionLabel.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        body.addView(descriptionLabel, new LinearLayout.LayoutParams(-1, dp(22)));
         TextView description = text(manhwa.optString("description", "").trim().isEmpty()
                 ? "توضیحی ثبت نشده" : manhwa.optString("description"), 15,
                 manhwa.optString("description", "").trim().isEmpty() ? MUTED : TEXT);
-        description.setGravity(Gravity.RIGHT);
+        description.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         description.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        description.setPadding(0, dp(6), 0, dp(18));
+        description.setMaxLines(2);
+        description.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        description.setPadding(dp(12), dp(6), dp(12), dp(6));
+        description.setBackground(roundDrawable(SURFACE, 0xFF29242F, 11));
         description.setClickable(true);
         description.setOnClickListener(v -> showManhwaDescriptionDialog(manhwa));
-        body.addView(description, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(-1, dp(64));
+        descriptionParams.bottomMargin = dp(5);
+        body.addView(description, descriptionParams);
 
         addContentRating(body, manhwa);
         addContentReaction(body, manhwa);
         View chaptersButton = textButton("رفتن به چک‌لیست " + contentUnitPlural(), "manhwa", PURPLE,
                 () -> openChapters(manhwa));
-        LinearLayout.LayoutParams chaptersButtonParams = new LinearLayout.LayoutParams(-1, dp(50));
-        chaptersButtonParams.topMargin = dp(18);
+        LinearLayout.LayoutParams chaptersButtonParams = new LinearLayout.LayoutParams(-1, dp(48));
+        chaptersButtonParams.topMargin = dp(7);
         body.addView(chaptersButton, chaptersButtonParams);
 
-        scroll.addView(body);
-        manhwaInfoScroll = scroll;
-        scroll.setOnScrollChangeListener((view, x, y, oldX, oldY) -> manhwaInfoScrollY = y);
-        appColumn.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        scroll.post(() -> scroll.scrollTo(0, Math.max(0, restoreScrollY)));
+        appColumn.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void showManhwaEditSectionsDialog(JSONObject item) {
@@ -4401,7 +4391,7 @@ public final class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.setPadding(dp(12), dp(4), dp(12), dp(4));
 
         TextView heading = text(label, 13, MUTED);
         heading.setSingleLine(true);
@@ -4418,7 +4408,7 @@ public final class MainActivity extends Activity {
         contentParams.rightMargin = dp(10);
         row.addView(content, contentParams);
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(54));
         params.bottomMargin = dp(5);
         row.setBackground(roundDrawable(SURFACE, 0xFF29242F, 11));
         body.addView(row, params);
@@ -4450,11 +4440,11 @@ public final class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.setPadding(dp(8), dp(6), dp(8), dp(6));
         card.setBackground(roundDrawable(SURFACE, 0xFF29242F, 11));
         detailRatingCard = card;
         renderContentRating(card, manhwa);
-        body.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        body.addView(card, new LinearLayout.LayoutParams(-1, dp(58)));
     }
 
     private void renderContentRating(LinearLayout card, JSONObject manhwa) {
@@ -4467,19 +4457,19 @@ public final class MainActivity extends Activity {
         for (int i = 1; i <= 5; i++) {
             final int selectedRating = i;
             View star = ratingStar(i <= rating, i, () -> setContentRating(manhwa, selectedRating));
-            stars.addView(star, new LinearLayout.LayoutParams(dp(42), dp(46)));
+            stars.addView(star, new LinearLayout.LayoutParams(dp(40), dp(44)));
         }
-        card.addView(stars, new LinearLayout.LayoutParams(-1, -2));
+        card.addView(stars, new LinearLayout.LayoutParams(-1, dp(44)));
     }
 
     private void addContentReaction(LinearLayout body, JSONObject item) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, dp(10), 0, 0);
+        row.setPadding(0, dp(4), 0, 0);
         detailReactionRow = row;
         renderContentReaction(row, item);
-        body.addView(row);
+        body.addView(row, new LinearLayout.LayoutParams(-1, dp(52)));
     }
 
     private void renderContentReaction(LinearLayout row, JSONObject item) {
@@ -4504,8 +4494,8 @@ public final class MainActivity extends Activity {
         dislike.addView(new NativeIconView(this, "thumb_down",
                 reaction.equals("disliked") ? contrastOnColor(dislikeColor) : dislikeColor),
                 new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
-        row.addView(like, new LinearLayout.LayoutParams(0, dp(50), .48f));
-        LinearLayout.LayoutParams dislikeParams = new LinearLayout.LayoutParams(0, dp(50), .48f);
+        row.addView(like, new LinearLayout.LayoutParams(0, dp(46), .48f));
+        LinearLayout.LayoutParams dislikeParams = new LinearLayout.LayoutParams(0, dp(46), .48f);
         dislikeParams.leftMargin = dp(10);
         row.addView(dislike, dislikeParams);
     }
