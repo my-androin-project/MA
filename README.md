@@ -6,6 +6,8 @@
 
 برای دیدن یا برداشتن تیک، روی چیپ فصل بزن. تعداد فصل‌های دیده‌شده بالای فهرست نمایش داده می‌شود و می‌توان فصل‌ها را از دکمهٔ افزودن به فهرست اضافه کرد.
 
+در اولین اجرای برنامه، پوشهٔ «سریال‌ها» ساخته می‌شود. پوشه‌های دیگر را می‌توان برای محتوای خواندنی یا دیدنی تنظیم کرد و موارد را بین پوشه‌ها جابه‌جا کرد.
+
 در اجرای نخست، یک پوشه در انتخاب‌گر Android برگزین تا برنامه پوشهٔ `ManhwaReader` را برای جلدها بسازد؛ نام این پوشه برای سازگاری با جلدهای ذخیره‌شدهٔ قبلی حفظ شده است. جلدها در پوشهٔ مخفی `.covers` نگهداری می‌شوند و فایل `.nomedia` مانع نمایش آن‌ها در گالری می‌شود. اطلاعات فهرست، فصل‌ها، امتیازها و علایق ژانرها در پایگاه دادهٔ SQLite داخلی برنامه ذخیره می‌شوند. فایل قدیمی `library.json` در اولین اجرا به پایگاه داده منتقل می‌شود.
 
 ## امتیاز و پیشنهادها
@@ -18,6 +20,6 @@
 
 ## ساخت APK
 
-APK فقط روی GitHub Actions در مخزن خصوصی `MHK-prog/MA` ساخته می‌شود. فایل `publish-release.bat` نسخه را افزایش می‌دهد، تغییرات را ثبت می‌کند و به مخزن `MA` می‌فرستد. پس از موفقیت workflow، فایل امضاشده در بخش Releases و Artifact همان اجرا در دسترس است. برای امضا، secretهای `ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD` باید در تنظیمات Actions مخزن خصوصی `MA` تعریف شده باشند. راهنمای کلید در [ANDROID_UPDATE_SIGNING.md](ANDROID_UPDATE_SIGNING.md) است.
+APK فقط روی GitHub Actions در مخزن `my-androin-project/MA` ساخته می‌شود. فایل `publish-release.bat` نسخه را افزایش می‌دهد، تغییرات را ثبت می‌کند و به مخزن `MA` می‌فرستد. پس از موفقیت workflow، فایل امضاشده در بخش Releases و Artifact همان اجرا در دسترس است. برای امضا، secretهای `ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD` باید در تنظیمات Actions مخزن `MA` تعریف شده باشند. راهنمای کلید در [ANDROID_UPDATE_SIGNING.md](ANDROID_UPDATE_SIGNING.md) است.
 
 شناسهٔ بسته `com.mhkprog.manhwareader` و کمینهٔ نسخهٔ اندروید 6.0 (API 23) است.

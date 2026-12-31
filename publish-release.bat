@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "REPOSITORY_URL=https://github.com/MHK-prog/MA.git"
+set "REPOSITORY_URL=https://github.com/my-androin-project/MA.git"
 
 where git >nul 2>nul
 if errorlevel 1 (
@@ -117,6 +117,6 @@ if errorlevel 1 exit /b 1
 
 echo.
 echo Pushed to the private MA repository. GitHub Actions will build the APK.
-echo Download page: https://github.com/MHK-prog/MA/releases
+echo Download page: https://github.com/my-androin-project/MA/releases
 pause
 endlocal
